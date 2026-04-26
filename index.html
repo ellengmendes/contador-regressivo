@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Meus Objetivos</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  margin: 20px;
+  font-size: 28px;
+}
+
+.card {
+  width: 90%;
+  max-width: 400px;
+  background: #1f1f1f;
+  padding: 20px;
+  margin: 10px;
+  border-radius: 15px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.5);
+  transition: transform 0.2s;
+}
+
+.card:hover {
+  transform: scale(1.02);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.tempo {
+  margin-top: 10px;
+  font-size: 18px;
+  color: #00ff88;
+  font-weight: bold;
+}
+
+.barra {
+  margin-top: 12px;
+  background: #333;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 10px;
+}
+
+.progresso {
+  height: 100%;
+  background: linear-gradient(90deg, #00ff88, #00c3ff);
+  width: 0%;
+  transition: width 1s linear;
+}
+</style>
+
+</head>
+<body>
+
+<h1>Meus Objetivos</h1>
+
+<div id="lista"></div>
+
+<script>
+let objetivos = JSON.parse(localStorage.getItem("objetivos"));
+
+if (!objetivos) {
+  objetivos = [
+    {
+      nome: "Aprender inglês",
+      dataInicio: Date.now(),
+      dataFinal: Date.now() + (30 * 24 * 60 * 60 * 1000)
+    },
+    {
+      nome: "Treinar",
+      dataInicio: Date.now(),
+      dataFinal: Date.now() + (10 * 24 * 60 * 60 * 1000)
+    },
+    {
+      nome: "Curso rápido",
+      dataInicio: Date.now(),
+      dataFinal: Date.now() + (5 * 24 * 60 * 60 * 1000)
+    }
+  ];
+
+  localStorage.setItem("objetivos", JSON.stringify(objetivos));
+}
+
+function mostrar() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+
+  objetivos.forEach((obj) => {
+    const agora = Date.now();
+    const diff = obj.dataFinal - agora;
+
+    // 🔥 Quando terminar
+    if (diff <= 0) {
+      lista.innerHTML += `
+        <div class="card">
+          <h2>${obj.nome}</h2>
+          <div class="tempo">✅ Concluído!</div>
+
+          <div class="barra">
+            <div class="progresso" style="width:100%; background:#00ff88;"></div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const dias = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const horas = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const min = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seg = Math.floor((diff % (1000 * 60)) / 1000);
+
+    const total = obj.dataFinal - obj.dataInicio;
+    const passado = agora - obj.dataInicio;
+
+    let progresso = (passado / total) * 100;
+    if (progresso > 100) progresso = 100;
+
+    lista.innerHTML += `
+      <div class="card">
+        <h2>${obj.nome}</h2>
+        <div class="tempo">${dias}d ${horas}h ${min}m ${seg}s</div>
+
+        <div class="barra">
+          <div class="progresso" style="width:${progresso}%"></div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+setInterval(mostrar, 1000);
+mostrar();
+</script>
+
+</body>
+</html>
